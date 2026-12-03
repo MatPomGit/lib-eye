@@ -1,22 +1,15 @@
 # lib-eye: roadmapa
 
-**Wersja planu:** 1.0.0 · **Data:** 2026-12-03 · **Priorytet:** P2 (uruchomić po potwierdzeniu odbiorcy lub środowiska)
-**Szacunek:** 3–4 po wyborze odbiorcy PR do odbioru zaplanowanego zakresu. To liczba pakietów pracy, nie procent gotowości ani gwarancja wydania.
+**Wersja planu:** 1.1.0 · **Data:** 2026-12-03 · **Priorytet:** P2 (po kontrakcie pomiarowym APP)
 
-## Punkt wyjścia
+## Stan i dowody
 
-Szkielet z placeholderami bez kodu i bez potwierdzonego konsumenta; zakres eye trackingu jest propozycją, nie wdrożeniem.
+[`app-mobile-eyetracking`](https://github.com/MatPomGit/app-mobile-eyetracking/blob/5abf2e81e81c7018f5be1d8c2971fa4de1c00da9/docs/measurement_contract.md) ma kontrakt pomiaru, a nie potwierdzony eksport z pełnej akwizycji.
 
-Wersja źródłowa zapisana w metadanych: `0.1.0`.
+## Następny pakiet prac
 
-Źródła: [main 790c4732e8](https://github.com/MatPomGit/lib-eye/commit/790c4732e864d107be4de6816ec69ba42cf4b2c8) · [README](https://github.com/MatPomGit/lib-eye/blob/790c4732e864d107be4de6816ec69ba42cf4b2c8/README.md) · [PROJECT_STATE.yaml](https://github.com/MatPomGit/lib-eye/blob/790c4732e864d107be4de6816ec69ba42cf4b2c8/PROJECT_STATE.yaml).
+Nie wymagać istniejącego eksportu do budowy importera. Najpierw porównać neutralną syntetyczną próbkę z kontraktem APP, w tym odrębne punkty kalibracji i oceny oraz jawny brak próbki. Bez utrwalania surowego wideo w domyślnym przepływie.
 
-## Kolejność realizacji
+## Kryterium odbioru
 
-1. **Pierwsze zadanie.** Potwierdzić jeden istniejący eksport, np. z `app-mobile-eyetracking` jako kandydatem. Zdefiniować punkty spojrzenia, jednostki, układ współrzędnych, czas i jakość próbki.
-2. **Weryfikacja.** Zbudować jeden importer danych offline. Przetestować poprawne próbki, mrugnięcie/brak danych i przeliczanie współrzędnych na znanym przykładzie syntetycznym.
-3. **Odbiór i dalszy zakres.** Odebrać jeden niedrażliwy fixture u odbiorcy. Bez budowy estymatora z wideo, obsługi SDK producentów i agregacji danych uczestników na tym etapie.
-
-## Kryterium zamknięcia
-
-Pakiet albo minimalny przepływ offline zweryfikowany poza checkoutem, udokumentowane testy na docelowym SHA i jeden opisany przypadek użycia. Walidacja urządzenia wyłącznie tam, gdzie jest wymagana przez zakres. Stabilne wydanie wymaga dodatkowo niezależnej recenzji, licencji, zgodności kontraktu, autoryzacji oraz testu instalacji wydanego artefaktu.
+Zapisać dokładne rewizje, polecenie i zakres faktycznie wykonanego testu. Walidacja sprzętu, zgoda na badanie i wydanie pozostają odrębnymi bramkami, jeśli dotyczą zadania.

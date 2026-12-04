@@ -50,3 +50,7 @@ Prywatne repozytorium **nie gwarantuje prywatnej witryny**. Zweryfikuj ustawieni
 ## KISS i SemVer
 
 Preferuj najmniejsze użyteczne API, bezpośrednie funkcje i domyślne ustawienia. Nie dodawaj frameworków, abstrakcji ani zależności bez mierzalnej potrzeby. Testy sprawdzają zachowanie, format SemVer i zgodność bieżących metadanych, bez sztywnych numerów wydania. Negatywne fixture i przypięte zależności reprodukcyjne pozostają dopuszczalne.
+
+## Polityka przechowywania danych (v1.0.1)
+
+Zero-spend. Aktualizuj istniejące pliki; maks. 5 nowych śledzonych plików na PR bez osobnej zgody. Nie commituj buildów, cache, logów, zrzutów, duplikatów ani tymczasowych wyników. Zachowuj źródła i dowody naukowe; duże lub chronione dane w zatwierdzonym magazynie lokalnym, bez automatycznego usuwania. Domyślnie zakaz uploadu Actions artifacts, cache, release assets oraz zrzutów/filmów/trace Playwright. Wyjątki wymagają odrębnej zgody na konkretny run po potwierdzeniu salda poniżej 75%, retencji 1 dzień i limitu 10 MiB łącznie; Pages 50 MiB, instalatory 100 MiB wyłącznie po osobnej zgodzie. Nieznane saldo blokuje upload. Nie duplikuj Release i Actions artifact. Walidator odrzuca standardowe operacje uploadu/cache; wyjątek wymaga jawnego przeglądu i aktualizacji walidatora. Skan statyczny nie zastępuje kontroli skryptów i rozliczeń. Raportuj liczbę nowych plików i wyjątki.

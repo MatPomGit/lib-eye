@@ -13,11 +13,10 @@ release_status: not_released
 source_version: 0.2.0
 evidence_commit: bdee5c1ed53c8a6109134fd83148480429f6e329
 evidence_run: 48395860779
-next_action: review_pr7_then_t03_and_t06a_planning
+next_action: verify_pr7_build_then_review_before_t03
 blockers:
   - independent_review
   - real_app_export_mapping
-  - pr7_final_sha_ci_and_independent_review
+  - pr7_exact_sha_ci_and_review
   - dependency_and_license_audit
   - release_approval
-  - web_playground_asset_security_and_publication_approval

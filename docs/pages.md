@@ -51,9 +51,3 @@ Stosuj czytelny responsywny układ, nawigację klawiaturą, kontrast i WCAG 2.2 
 
 Publikacja dokumentacji nie jest tożsama z publikacją pakietu, tagu ani GitHub Release. Zasady opisuje [procedura wydawnicza](releases.md).
 
-
-## 6. Planowane rozszerzenie T06 (Web Playground)
-
-Roadmapa przewiduje statyczny demonstrator wywołujący kanoniczny pakiet Python przez przypięty Pyodide/WASM. Interfejs JS ma obsługiwać dane i wizualizację, bez drugiej implementacji obliczeń. Analiza odbywa się w pamięci przeglądarki; lokalny wybór pliku i eksport nie oznaczają przesłania danych do serwera. Początkowy zakres to neutralny JSON i obecne metryki, a fiksacje/sakkady wymagają T03.
-
-To plan, nie wyjątek od aktualnej polityki. Przed implementacją aktywnych zasobów wymagany jest osobny przegląd licencji, integralności, same-origin, braku egress danych, limitów plików/pamięci, dostępności oraz zmian walidatorów. Preferuj izolowany Web Worker i minimalne uprawnienia. Testy Chromium/Firefox mają porównać wyniki z CPython, odrzucić błędne wejścia i sprawdzić, że przetwarzanie nie wysyła danych. Zasoby o niezweryfikowanym rozmiarze lub koszcie blokują deployment. Nie dodawaj automatycznej publikacji ani nie osłabiaj istniejących kontroli w tym etapie. Szczegóły etapów: [ROADMAP](../ROADMAP.md).

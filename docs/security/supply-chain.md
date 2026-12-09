@@ -1,9 +1,3 @@
-# Bezpieczeństwo łańcucha dostaw
+# Supply chain
 
-**Stan: NOT_CONFIGURED.** Nie istnieje gotowy pakiet ani realny rejestr zależności.
-
-Po wyborze ekosystemu dokumentuj wszystkie zależności bezpośrednie i przechodnie, ich źródła, licencje, wersje, artefakty i uzasadnione wyjątki. Użyj lockfile i weryfikacji integralności adekwatnej do npm, Maven, NuGet, Pythona, Unity UPM lub OCI. Jeżeli transitive lock jest niemożliwy, opisz ograniczenie.
-
-Przed wydaniem sprawdź prawdziwe wyniki skanu podatności i licencji, pochodzenie materiałów, integralność i hash artefaktu, uprawnienia registry i clean install. Sekrety publikacyjne nigdy nie mogą trafiać do niezaufanych PR.
-
-Powiązania: [zależności](../dependencies.md), [ADR](../adr/0003-supply-chain.md), [wydania](../releases.md).
+The Python runtime uses the standard library only. PEP 517 build dependencies are declared and pinned in pyproject.toml (setuptools and wheel); transitive build requirements, license review, provenance and vulnerability audit remain unverified. No registry tokens or publishing operations are required for synthetic tests. Release requires independent review, clean installation, hash and owner approval.

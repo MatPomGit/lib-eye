@@ -1,6 +1,3 @@
-# Zależności i łańcuch dostaw
+# Dependencies
 
-Zapisz każdy runtime, SDK, manager pakietów, licencję, pakiet i przypiętą wersję/SHA/digest. Plik blokady odpowiedni do platformy jest częścią projektu produkcyjnego.
-Repozytoria prywatne i Github Packages mają odrębne reguły uwierzytelniania. Dostęp GitHub App do kodu nie oznacza automatycznego dostępu do prywatnych pakietów.
-Repozytoria nadrzędne `arc-*` powinny odczytywać zdalny HEAD każdej zależności w trybie audytu bieżącego, ale odtwarzać badanie `msc-*` na historycznie przypiętych wersjach.
-Wymagana osobna weryfikacja licencji SDK, modeli i assetów, także Unity oraz rozszerzeń natywnych.
+Runtime: Python >=3.11, standard library only. Build: setuptools 75.8.0 and wheel 0.45.1, pinned in pyproject.toml. No runtime lockfile is necessary for third-party packages because there are none. Build-tool transitive dependency audit and interpreter/platform qualification remain release gates. Existing CI uses its separately pinned actions and MkDocs 1.6.1.

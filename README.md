@@ -1,38 +1,21 @@
-# REPLACE_LIB_TITLE
+# lib-eye
 
-**Rodzaj:** `lib-*` · **Etap:** scaffold · **API:** eksperymentalne, niewydane.  
-**Autor podstawowy:** Mateusz Pomianek; opcjonalni współautorzy po potwierdzeniu wkładu.
+Experimental Python library for offline analysis of derived eye-tracking measurements. Author: Mateusz Pomianek. Source version 0.1.0, unreleased.
 
-Repozytorium definiuje jeden komponent wielokrotnego użytku, z jawnie wersjonowanym kontraktem.
-Warto tworzyć osobną bibliotekę dopiero, gdy istnieje rzeczywiste współużycie albo niezależny cykl życia i wersjonowania.
+## Development usage
 
-## Publiczny interfejs
-
-[docs/contracts.md](docs/contracts.md), [contracts/api.json](contracts/api.json).
-
-## Zależności i kompatybilność
-
-[docs/compatibility.md](docs/compatibility.md), [docs/consumers.md](docs/consumers.md).
-
-## Walidacja szkieletu
+Python 3.11 or newer; no runtime dependencies. From a checked-out revision:
 
 ```bash
+PYTHONPATH=src python -c "from pathlib import Path; from lib_eye import load_session, summarize; print(summarize(load_session(Path('examples/synthetic_session.json').read_text())))"
+python -m unittest discover -s tests -v
 python scripts/validate_repository.py --phase scaffold
 python scripts/validate_documentation.py
 python scripts/validate_pages.py
-python -m unittest discover -s tests -v
 ```
 
-Zacznij od [TEMPLATE_SETUP.md](TEMPLATE_SETUP.md). GitHub Packages jest opcjonalnym kanałem zależnym od ekosystemu.
+The neutral JSON format distinguishes calibration and evaluation targets, records provenance and timestamps, and represents missing estimates explicitly. Metrics include pointwise Euclidean error in normalized coordinate units, median, P90/P95, valid-sample and explicit tracking-loss fractions. Synthetic data only in the repository. No hardware validation, released package or consumer integration is claimed.
 
-## Audyt i kontrole jakości
+[API and units](docs/contracts.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Compatibility](docs/compatibility.md) · [Dependencies](docs/dependencies.md) · [Privacy](docs/privacy.md) · [Release gates](docs/releases.md).
 
-Zobacz [audyt szablonu z 2026-11-19](reviews/2026-11-19-template-audit.md) i plan działań P0–P2. Publiczne repozytoria mogą korzystać z GitHub-hosted runners. Szablon zawiera minimalny [workflow Scaffold CI](.github/workflows/ci.yml) z walidacją metadanych i testami regresyjnymi; nie buduje ani nie publikuje pakietów.
-
-## Architektura i bezpieczeństwo
-
-[Architektura](ARCHITECTURE.md), [ADR](docs/adr/README.md), [model zagrożeń](docs/security/threat-model.md), [łańcuch dostaw](docs/security/supply-chain.md), [zarządzanie](GOVERNANCE.md) i [limity dokumentacji](docs/documentation.md). Publiczna dokumentacja API korzysta tylko z `pages/` ([Pages](docs/pages.md)); `docs/` pozostaje wewnętrzne. [Wydania LIB](docs/releases.md) wymagają osobnej autoryzacji.
-
-## Licencja
-
-Kod własny i własna dokumentacja: [Apache-2.0](LICENSE). Materiały zewnętrzne zachowują własne warunki. Licencja nie oznacza zatwierdzonego wydania.
+Own code and documentation: [Apache-2.0](LICENSE).

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools==75.8.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lib-eye"
+version = "0.1.0"
+description = "Offline analysis of derived eye-tracking measurements"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+authors = [{name = "Mateusz Pomianek"}]
+readme = "README.md"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/MatPomGit/lib-eye"
+
+[tool.setuptools.packages.find]
+where = ["src"]

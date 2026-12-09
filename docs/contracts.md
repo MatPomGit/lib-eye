@@ -1,5 +1,14 @@
-# Stabilność API, interfejsy i migracje
+# Experimental API and neutral session v1
 
-Zdefiniuj publiczny API, nazwy symboli, typy, wyjątki, jednostki, semantykę wejść/wyjść i wersję schematu.
-Dla semantycznie niezgodnej zmiany: nowy MAJOR, udokumentowana migracja i testy kompatybilności odbiorców.
-`contracts/api.json` jest rejestrem planu; nie oznacza, że biblioteka udostępnia już API.
+`lib_eye.load_session(text: str) -> dict` parses JSON and validates its fields, raising ValueError on malformed or semantically invalid input. `lib_eye.summarize(session: dict) -> dict` revalidates the session and returns descriptive metrics. Both are offline, deterministic and have no storage or network side effects.
+
+The [synthetic example](../examples/synthetic_session.json) is a complete instance of the neutral schema, not an existing APP export. Reference: [APP measurement contract, pinned revision](https://github.com/MatPomGit/app-mobile-eyetracking/blob/5abf2e81e81c7018f5be1d8c2971fa4de1c00da9/docs/measurement_contract.md).
+
+- Required root fields: schema_version (integer 1), coordinate_frame (screen_normalized), provenance, calibration, evaluation_targets, samples. Unknown fields and duplicate JSON keys are rejected.
+- Provenance requires nonempty participant_code (pseudonymous), session_id, device_profile_id, android_api_version, app_version, app_commit, estimator_version, calibration_version, orientation (portrait/landscape), protocol_version, target_set_version, timing_domain; positive integer screen_width_px and screen_height_px. Provenance values are declarations, not verified hashes or identity checks.
+- Calibration: id, status (valid/failed), targets. Both target lists contain unique string id and normalized xy in [0,1]. Evaluation IDs and exact positions must be disjoint from calibration.
+- Samples: strictly increasing nonnegative integer timestamp_ns in the declared monotonic domain, evaluation target_id, status (valid/missing/invalid/tracking_lost), xy. Valid means finite x/y and successful calibration; estimates outside [0,1] remain unclipped. Other statuses require null xy and a nonempty reason. Optional confidence is finite [0,1] only where the estimator semantics justify it, face_valid and eye_valid are booleans. A valid sample cannot carry a false validity flag or a failure reason.
+
+For each valid sample, error = Euclidean distance between estimate and target in normalized screen-coordinate units. These units are neither pixels, millimetres nor visual degrees; unequal physical screen axes are not corrected. Median, P90 and P95 use linear interpolation at rank (n-1)q on valid errors. No valid errors yields null. Valid and explicit tracking-loss fractions use all recorded sample slots as denominator (null for an empty session). Unrecorded time gaps are not reconstructed. calibration_failed is a per-run boolean, not a population failure rate. No fixation dispersion, detailed calibration record, head pose, acquisition or cross-run aggregation is implemented yet.
+
+The strict neutral format is an experimental local design, not an APP serialization contract. Future changes require version and consumer review.

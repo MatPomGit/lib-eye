@@ -10,8 +10,8 @@ evidence_status: not_run
 device_validation_status: not_run
 pages_status: not_configured
 release_status: not_released
-source_version: 0.1.0
-next_action: verify_exact_sha_ci_and_consumer_mapping
+source_version: 0.2.0
+next_action: verify_e4_exact_sha_ci_and_review
 blockers:
   - independent_review
   - real_app_export_mapping

@@ -2,6 +2,7 @@
 
 import json
 import math
+import re
 
 __all__ = ["load_session", "summarize"]
 
@@ -16,6 +17,8 @@ STATUSES = {"valid", "missing", "invalid", "tracking_lost"}
 def _object(value, required, optional=()):
     if not isinstance(value, dict):
         raise ValueError("expected an object")
+    if any(not isinstance(key, str) for key in value):
+        raise ValueError("object keys must be strings")
     missing = set(required) - value.keys()
     extra = value.keys() - set(required) - set(optional)
     if missing or extra:
@@ -66,13 +69,78 @@ def _targets(value):
     return result
 
 
+def _hash(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{64}", value):
+        raise ValueError("expected lowercase SHA-256 digest")
+
+
+def _calibration_v2(c, targets, provenance):
+    if c["version"] != provenance["calibration_version"]:
+        raise ValueError("calibration version conflicts with provenance")
+    start, end = c["start_ns"], c["end_ns"]
+    _int(start)
+    _int(end)
+    if start > end:
+        raise ValueError("reversed calibration interval")
+    for digest in _object(c["hashes"], ("software", "model", "config")).values():
+        _hash(digest)
+    if c["parameters_sha256"] is not None:
+        _hash(c["parameters_sha256"])
+    elif c["status"] == "valid":
+        raise ValueError("valid calibration requires parameter digest")
+    diagnostics = c["diagnostics"]
+    if not isinstance(diagnostics, dict) or not diagnostics:
+        raise ValueError("expected nonempty numeric diagnostics")
+    for name, value in diagnostics.items():
+        _text(name)
+        _number(value)
+    records = c["records"]
+    if not isinstance(records, list):
+        raise ValueError("expected calibration record list")
+    previous = -1
+    accepted = set()
+    for record in records:
+        _object(record, ("timestamp_ns", "target_id", "accepted", "xy"), ("reason",))
+        timestamp = record["timestamp_ns"]
+        _int(timestamp)
+        if not start <= timestamp <= end or timestamp <= previous:
+            raise ValueError("calibration record timestamp outside interval or nonincreasing")
+        previous = timestamp
+        _text(record["target_id"])
+        if record["target_id"] not in targets:
+            raise ValueError("unknown calibration target")
+        if type(record["accepted"]) is not bool:
+            raise ValueError("accepted must be boolean")
+        if record["accepted"]:
+            _point(record["xy"])
+            if "reason" in record:
+                raise ValueError("accepted record cannot have rejection reason")
+            accepted.add(record["target_id"])
+        else:
+            if record["xy"] is not None:
+                _point(record["xy"])
+            _text(record.get("reason"))
+    if c["status"] == "valid" and accepted != set(targets):
+        raise ValueError("valid calibration requires accepted records for every target")
+    return end
+
+
 def _validate(session):
     _object(session, ("schema_version", "provenance", "coordinate_frame",
-                      "calibration", "evaluation_targets", "samples"))
-    if type(session["schema_version"]) is not int or session["schema_version"] != 1:
+                      "calibration", "evaluation_targets", "samples"), ("coordinate_convention",))
+    version = session["schema_version"]
+    if type(version) is not int or version not in (1, 2):
         raise ValueError("unsupported schema version")
     if session["coordinate_frame"] != "screen_normalized":
         raise ValueError("unsupported coordinate frame")
+    if version == 2:
+        convention = _object(session.get("coordinate_convention"),
+                             ("origin", "x_direction", "y_direction", "mirrored"))
+        if ((convention["origin"], convention["x_direction"], convention["y_direction"])
+                != ("top_left", "right", "down") or convention["mirrored"] is not False):
+            raise ValueError("unsupported coordinate convention")
+    elif "coordinate_convention" in session:
+        raise ValueError("coordinate convention requires schema v2")
     p = _object(session["provenance"], PROVENANCE + ("screen_width_px", "screen_height_px"))
     for key in PROVENANCE:
         _text(p[key])
@@ -81,7 +149,11 @@ def _validate(session):
     if p["orientation"] not in ("portrait", "landscape"):
         raise ValueError("unsupported orientation")
 
-    c = _object(session["calibration"], ("id", "status", "targets"))
+    calibration_fields = ("id", "status", "targets")
+    if version == 2:
+        calibration_fields += ("version", "start_ns", "end_ns", "hashes",
+                               "parameters_sha256", "diagnostics", "records")
+    c = _object(session["calibration"], calibration_fields)
     _text(c["id"])
     if c["status"] not in ("valid", "failed"):
         raise ValueError("invalid calibration status")
@@ -92,10 +164,11 @@ def _validate(session):
     if {tuple(xy) for xy in calibration_targets.values()} & {tuple(xy) for xy in evaluation_targets.values()}:
         raise ValueError("calibration and evaluation positions overlap")
 
+    calibration_end = _calibration_v2(c, calibration_targets, p) if version == 2 else -1
     samples = session["samples"]
     if not isinstance(samples, list):
         raise ValueError("expected a sample list")
-    previous = -1
+    previous = calibration_end
     for sample in samples:
         _object(sample, ("timestamp_ns", "target_id", "status", "xy"),
                 ("reason", "confidence", "face_valid", "eye_valid"))
@@ -148,18 +221,20 @@ def _reject_constant(value):
 
 
 def load_session(text: str) -> dict:
-    """Parse and validate a neutral v1 JSON session; raise ValueError on invalid input."""
+    """Parse and validate a neutral v1 or v2 JSON session; raise ValueError on invalid input."""
     if not isinstance(text, str):
         raise ValueError("expected JSON text")
-    session = json.loads(text, object_pairs_hook=_unique_pairs, parse_constant=_reject_constant)
+    try:
+        session = json.loads(text, object_pairs_hook=_unique_pairs, parse_constant=_reject_constant)
+    except RecursionError as exc:
+        raise ValueError("JSON nesting exceeds parser limit") from exc
     _validate(session)
     return session
 
 
-def _percentile(values, q):
-    if not values:
+def _percentile(ordered, q):
+    if not ordered:
         return None
-    ordered = sorted(values)
     rank = (len(ordered) - 1) * q
     lo = int(rank)
     hi = min(lo + 1, len(ordered) - 1)
@@ -180,7 +255,7 @@ def summarize(session: dict) -> dict:
                 "target_id": sample["target_id"],
                 "error": math.dist(sample["xy"], targets[sample["target_id"]]),
             })
-    errors = [row["error"] for row in rows]
+    errors = sorted(row["error"] for row in rows)
     n = len(session["samples"])
     return {
         "error_unit": "normalized_screen_coordinate",

@@ -1,14 +1,15 @@
 {
   "schema_version": 1,
   "name": "lib-eye",
-  "api_version": "0.1.0",
+  "api_version": "0.2.0",
   "stability": "experimental",
   "public_entrypoints": [
     "lib_eye.load_session",
     "lib_eye.summarize"
   ],
   "serialization_contracts": [
-    "neutral-gaze-session-v1 (docs/contracts.md; examples/synthetic_session.json)"
+    "neutral-gaze-session-v1 (docs/contracts.md; examples/synthetic_session.json)",
+    "neutral-gaze-session-v2 (docs/contracts.md; tests/test_gaze.py)"
   ],
   "breaking_change_policy": "major_version_with_migration_guide",
   "deprecation_policy": "documented_before_removal",

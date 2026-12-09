@@ -18,7 +18,7 @@ jobs:
     # Private descendants must opt in to potentially billed CI separately.
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -47,6 +47,40 @@ jobs:
         run: python scripts/validate_pages.py
       - name: Run regression tests
         run: python -m unittest discover -s tests -v
+      - name: Build sdist and wheel, install wheel in clean environment
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          python -m venv "$tmp/build-env"
+          "$tmp/build-env/bin/python" -m pip install --no-cache-dir "build==1.2.2.post1" "setuptools==75.8.0" "wheel==0.45.1"
+          "$tmp/build-env/bin/python" -m build --no-isolation --outdir "$tmp/dist"
+          test "$(find "$tmp/dist" -name '*.tar.gz' | wc -l)" -eq 1
+          test "$(find "$tmp/dist" -name '*.whl' | wc -l)" -eq 1
+          sha256sum "$tmp/dist/"*
+          python -m venv "$tmp/install-env"
+          "$tmp/install-env/bin/python" -m pip install --no-index --no-deps "$tmp/dist/"*.whl
+          "$tmp/install-env/bin/python" -m pip check
+          export FIXTURE="$PWD/examples/synthetic_session.json"
+          export MANIFEST="$PWD/pyproject.toml"
+          cd "$tmp"
+          "$tmp/install-env/bin/python" -I - <<'PY'
+          import math
+          import os
+          import sys
+          import tomllib
+          from importlib.metadata import version
+          from pathlib import Path
+          import lib_eye
+          manifest = tomllib.loads(Path(os.environ["MANIFEST"]).read_text())["project"]
+          assert version(manifest["name"]) == manifest["version"]
+          assert Path(lib_eye.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
+          result = lib_eye.summarize(lib_eye.load_session(Path(os.environ["FIXTURE"]).read_text()))
+          assert result["sample_count"] == 4
+          assert result["valid_sample_fraction"] == 0.5
+          assert math.isclose(result["p95_error"], 0.475)
+          print("PASS: installed wheel API smoke test")
+          PY
       - name: Build and inspect approved Pages (never deploy)
         run: |
           python -m pip install --disable-pip-version-check "mkdocs==1.6.1"

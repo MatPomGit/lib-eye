@@ -1,6 +1,6 @@
 # lib-eye: roadmapa
 
-**Wersja planu:** 1.4.0 · **Data:** 2026-12-09
+**Wersja planu:** 1.4.1 · **Data:** 2026-12-09
 
 | Pakiet | Zakres | Stan |
 | --- | --- | --- |
@@ -14,4 +14,4 @@ T01 odnosi się do [kontraktu APP](https://github.com/MatPomGit/app-mobile-eyetr
 
 ## Dowody i kolejność prac
 
-E8.0: main `bdee5c1ed53c8a6109134fd83148480429f6e329`, [push CI 48395860779](https://github.com/MatPomGit/lib-eye/actions/runs/48395860779): 74/74 testów, build sdist/wheel, czysta instalacja i smoke test API PASS. PR #6 scalono bez zarejestrowanej niezależnej recenzji (odstępstwo R2). PR #7 usuwa rozbieżność pinów build w CI; nowe zależności wymagają weryfikacji na finalnym SHA i recenzji. Następnie T03. Wydanie, rzeczywisty eksport APP i walidacja urządzenia pozostają osobnymi bramkami.
+E8.0: main `bdee5c1ed53c8a6109134fd83148480429f6e329`, [push CI 48395860779](https://github.com/MatPomGit/lib-eye/actions/runs/48395860779): 74/74 testów, build sdist/wheel, czysta instalacja i smoke test API PASS. PR #6 scalono bez zarejestrowanej niezależnej recenzji (odstępstwo R2). PR #7: [CI 48399637369](https://github.com/MatPomGit/lib-eye/actions/runs/48399637369) dla `45020b3a670ef6feef436938e61543b783981bf0` potwierdził 75/75 testów, izolowany build i instalację. E4 usuwa zbędny wheel z wymagań backendu, modernizuje metadane licencji i Actions; zmieniona rewizja wymaga odrębnego CI i recenzji. Bramka main pozostaje niewymuszona (ruleset 29137081). Następnie T03. Wydanie, rzeczywisty eksport APP i walidacja urządzenia pozostają osobnymi bramkami.

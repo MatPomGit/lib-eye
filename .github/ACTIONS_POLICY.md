@@ -12,4 +12,4 @@ Walidatory `scripts/validate_documentation.py` i `scripts/validate_pages.py` dzi
 
 Development CI additionally builds sdist and wheel from sdist, installs the wheel in a separate venv with no index/dependencies, checks installed API and logs SHA-256. Temporary outputs are deleted; no uploads, caches or deployment. Package build dependencies remain subject to release review.
 
-Backend build pins have a single source, pyproject.toml; the pinned PEP 517 frontend uses its default build isolation and pip caching is disabled. See the runbook for baseline evidence; every dependency update requires new exact-SHA CI.
+Backend build pins have a single source, pyproject.toml; the pinned PEP 517 frontend uses its default build isolation and pip caching is disabled for all job steps. See the runbook for baseline evidence; every dependency update requires new exact-SHA CI.

@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
 
+env:
+  PIP_NO_CACHE_DIR: '1'
+
 concurrency:
   group: scaffold-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -21,7 +24,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -36,7 +39,7 @@ jobs:
           echo "Actual SHA: $actual_sha"
           test "$actual_sha" = "$EXPECTED_SHA"
       - name: Set up Python
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: '3.11'
       - name: Validate scaffold
@@ -53,7 +56,6 @@ jobs:
           tmp="$(mktemp -d)"
           trap 'rm -rf "$tmp"' EXIT
           python -m venv "$tmp/build-env"
-          export PIP_NO_CACHE_DIR=1
           "$tmp/build-env/bin/python" -m pip install "build==1.2.2.post1"
           # PEP 517 build isolation installs requirements from pyproject.toml.
           "$tmp/build-env/bin/python" -m build --outdir "$tmp/dist"
@@ -71,11 +73,16 @@ jobs:
           import os
           import sys
           import tomllib
-          from importlib.metadata import version
+          from importlib.metadata import distribution
           from pathlib import Path
           import lib_eye
           manifest = tomllib.loads(Path(os.environ["MANIFEST"]).read_text())["project"]
-          assert version(manifest["name"]) == manifest["version"]
+          package = distribution(manifest["name"])
+          assert package.version == manifest["version"]
+          assert package.metadata["License-Expression"] == manifest["license"]
+          assert package.metadata.get_all("License-File") == manifest["license-files"]
+          assert not package.requires
+          assert any(str(path).endswith(".dist-info/licenses/LICENSE") for path in package.files or ())
           assert Path(lib_eye.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
           result = lib_eye.summarize(lib_eye.load_session(Path(os.environ["FIXTURE"]).read_text()))
           assert result["sample_count"] == 4

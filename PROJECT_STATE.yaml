@@ -6,14 +6,21 @@ programme: null
 owner: MatPomGit
 updated: "2026-12-09"
 lifecycle: development
-evidence_status: not_run
+evidence_status: verified_on_integrated_baseline
 device_validation_status: not_run
 pages_status: not_configured
 release_status: not_released
 source_version: 0.2.0
-next_action: verify_e4_exact_sha_ci_and_review
+evidence_commit: bdee5c1ed53c8a6109134fd83148480429f6e329
+evidence_run: 48395860779
+pr7_verified_predecessor_commit: 45020b3a670ef6feef436938e61543b783981bf0
+pr7_verified_predecessor_run: 48399637369
+pr7_verified_predecessor_tests: 75
+next_action: verify_pr7_e4_revision_then_independent_review_before_t03
 blockers:
   - independent_review
   - real_app_export_mapping
-  - clean_install_and_dependency_audit
+  - pr7_exact_sha_ci_and_review
+  - main_gate_unenforced
+  - dependency_and_license_audit
   - release_approval

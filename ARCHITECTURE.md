@@ -1,19 +1,7 @@
-# Architektura biblioteki
+# lib-eye architecture
 
-**Status:** szablon nie zawiera gotowego produktu. Identyfikatory i komponenty należy zdefiniować przed implementacją.
+Experimental v0.2.0: an offline, standard-library Python core owns the neutral derived-gaze contract and descriptive metrics. The boundary is JSON text in, validated session in memory, summary dictionary out. Acquisition, hardware SDKs, calibration fitting, network, storage and UI belong to separate layers.
 
-- **Source of truth:** to repozytorium jest jedynym właścicielem kodu i publicznego kontraktu.
-- **Upstream:** zależności przypięte do wersji i SHA/digest; aktualność sprawdzana przez Research Autopilot.
-- **Downstream:** `msc-*` i inne narzędzia odwołują się do wydania lub ustalonego SHA, nie kopiują źródeł.
-- **Boundary:** adaptery sprzętowe, rendering i I/O oddzielone od logiki domenowej, gdy dotyczy.
-- **Reproduce:** zdefiniowany lockfile, wersje zależności i parametry.
-- **Audit live:** odczyt aktualnego HEAD i porównanie z przypiętym SHA. Zmiany via PR, bez cichego nadpisywania.
+[Components](docs/architecture/components.md) · [Data flow](docs/architecture/data-flow.md) · [Distribution](docs/architecture/distribution.md) · [API](docs/contracts.md) · [ADR](docs/adr/README.md).
 
-Pełne kontrakty i macierz środowisk opisano w `docs/` i `config/component.json`.
-
-
-## Dokumentacja rozwijanej biblioteki
-
-Po powstaniu kodu opisz **realne** moduły, publiczne API, wersje ABI, granice I/O i adaptery w [components](docs/architecture/components.md), [data-flow](docs/architecture/data-flow.md) i [distribution](docs/architecture/distribution.md). [ADR](docs/adr/README.md) zapisują uzasadnienia decyzji, a [model zagrożeń](docs/security/threat-model.md) rzeczywiste ryzyka i dowody ich kontroli.
-
-Publikacja dokumentacji jako GitHub Pages korzysta **wyłącznie** z `pages/`, nigdy z `docs/` ([polityka](docs/pages.md)). Brak wdrożonej funkcji oznacza stan `NOT_IMPLEMENTED`, a nie domyślny `PASS`.
+Consumers reference a pinned revision or approved release. No research snapshot changes automatically. Public Pages use only the separately approved pages/ source. Release, hardware validation and publication remain independent gates.

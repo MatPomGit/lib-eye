@@ -1,8 +1,5 @@
-# Prywatność, pochodzenie danych i aparatury
+# Privacy, provenance and instrumentation
 
-Żadne rzeczywiste dane uczestników, nagrania, sekrety, zrzuty twarzy i wrażliwe wyniki nie należą do kodu Git.
-Przed wdrożeniem biblioteki, która przetwarza dane osobowe lub komunikuje się z siecią, udokumentuj w tym repozytorium klasy danych, przepływy i network egress oraz wprowadź odpowiednie pola do schematu manifestu. Obecny `config/component.json` nie zawiera pól `data_classification` ani `network_egress`, dlatego nie traktuj ich jako zweryfikowanych.
-Rejestr urządzeń pomiarowych i kontraktów: `MatPomGit/research-autopilot/catalog/equipment/` i `docs/equipment/`.
-Rejestr komputerów i sieci: `MatPomGit/homeserver-infra/docs/infrastructure/network/`.
-Dla adapterów zachowaj `equipment_id`, typ/wersję SDK, jednostki, współrzędne, źródła timestampów, kalibrację, parametry i status pomiarowy.
-Numer seryjny jest właściwością kanonicznego, kontrolowanego rejestru; nie publikuj go w publicznej dokumentacji bez decyzji właściciela.
+The library processes derived gaze, pseudonymous participant/session identifiers, device-profile references, calibration observations, diagnostics, hashes and timing data in memory. These may still constitute personal data. The manifest declares network_egress=none: the core has no networking, telemetry or persistence; callers manage storage, access, retention, lawful processing and input size. Unknown fields (including imagery fields) are rejected, but permitted provenance strings may contain identifying information. Only synthetic data may be committed. Do not retain raw video or face crops in the default research flow. Never derive participant codes from hardware identifiers.
+
+Calibration digests identify external evidence; contents and authenticity require verification at the caller boundary. Keep device serial numbers in controlled equipment registers, and preserve device profile, SDK version, coordinate frame, clock and calibration evidence for future adapters. See [threat model](security/threat-model.md) and [data flow](architecture/data-flow.md).

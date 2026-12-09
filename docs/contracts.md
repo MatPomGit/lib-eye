@@ -1,5 +1,22 @@
-# Stabilność API, interfejsy i migracje
+# Experimental API and neutral sessions v1/v2
 
-Zdefiniuj publiczny API, nazwy symboli, typy, wyjątki, jednostki, semantykę wejść/wyjść i wersję schematu.
-Dla semantycznie niezgodnej zmiany: nowy MAJOR, udokumentowana migracja i testy kompatybilności odbiorców.
-`contracts/api.json` jest rejestrem planu; nie oznacza, że biblioteka udostępnia już API.
+`lib_eye.load_session(text: str) -> dict` parses JSON and validates its fields, raising ValueError on malformed or semantically invalid input. `lib_eye.summarize(session: dict) -> dict` revalidates the session and returns descriptive metrics. Both are offline, deterministic and have no storage or network side effects.
+
+The [synthetic example](../examples/synthetic_session.json) is a complete instance of the neutral schema, not an existing APP export. Reference: [APP measurement contract, pinned revision](https://github.com/MatPomGit/app-mobile-eyetracking/blob/5abf2e81e81c7018f5be1d8c2971fa4de1c00da9/docs/measurement_contract.md).
+
+- Required root fields: schema_version (integer 1), coordinate_frame (screen_normalized), provenance, calibration, evaluation_targets, samples. Unknown fields and duplicate JSON keys are rejected.
+- Provenance requires nonempty participant_code (pseudonymous), session_id, device_profile_id, android_api_version, app_version, app_commit, estimator_version, calibration_version, orientation (portrait/landscape), protocol_version, target_set_version, timing_domain; positive integer screen_width_px and screen_height_px. Provenance values are declarations, not verified hashes or identity checks.
+- Calibration: id, status (valid/failed), targets. Both target lists contain unique string id and normalized xy in [0,1]. Evaluation IDs and exact positions must be disjoint from calibration.
+- Samples: strictly increasing nonnegative integer timestamp_ns in the declared monotonic domain, evaluation target_id, status (valid/missing/invalid/tracking_lost), xy. Valid means finite x/y and successful calibration; estimates outside [0,1] remain unclipped. Other statuses require null xy and a nonempty reason. Optional confidence is finite [0,1] only where the estimator semantics justify it, face_valid and eye_valid are booleans. A valid sample cannot carry a false validity flag or a failure reason.
+
+For each valid sample, error = Euclidean distance between estimate and target in normalized screen-coordinate units. These units are neither pixels, millimetres nor visual degrees; unequal physical screen axes are not corrected. Median, P90 and P95 use linear interpolation at rank (n-1)q on valid errors. No valid errors yields null. Valid and explicit tracking-loss fractions use all recorded sample slots as denominator (null for an empty session). Unrecorded time gaps are not reconstructed. calibration_failed is a per-run boolean, not a population failure rate. No fixation dispersion, head pose, acquisition or cross-run aggregation is implemented yet.
+
+The strict neutral format is an experimental local design, not an APP serialization contract. Future changes require version and consumer review.
+
+## Schema v2 (additive, v1 remains accepted)
+
+V1 is legacy: axis direction/mirroring were unspecified; callers must verify those externally. V2 requires coordinate_convention = {"origin":"top_left","x_direction":"right","y_direction":"down","mirrored":false}. (0,0) is top-left, (1,1) bottom-right in the declared current display orientation, with coordinates relative to screen extent, not pixel index. Both estimates and targets must already be transformed to this convention; no implicit rotation or mirroring is performed.
+
+V2 retains v1 fields except schema_version is 2. Calibration additionally requires version (equals provenance.calibration_version), start_ns/end_ns (inclusive monotonic interval), hashes (software/model/config lowercase 64-hex SHA-256 declarations), parameters_sha256 (digest of durable external calibration parameters; null only for failed calibration), nonempty diagnostics (named finite numbers, semantics set by producer), and records (chronologically ordered observations). Each record requires timestamp_ns, target_id, accepted (boolean), xy (finite pair for accepted; finite pair or null for rejected), plus a nonempty reason for rejection only. Timestamps strictly increase within the interval. Target array order is preserved; every declared target must have an accepted record for valid calibration. Evaluation sample timestamps must strictly follow calibration end. No fit or digest verification occurs; this is structural evidence, not proof of calibration quality. Failed calibrations may have zero records and null parameter digest.
+
+V1-to-v2 migration requires explicit source conventions and genuine calibration records/digests; never invent missing evidence. V1 remains readable unchanged. See tests/test_gaze.py for synthetic v2 construction. The APP contract still lacks a verified export mapping.

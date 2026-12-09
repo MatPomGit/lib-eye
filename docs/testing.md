@@ -1,6 +1,3 @@
-# Testy i dowody
+# Tests and evidence
 
-Minimalna hierarchia: walidacja szkieletu, testy jednostkowe, testy kontraktowe, test integracji, czysta instalacja i test docelowego środowiska.
-Nie wolno wnioskować o poprawnym działaniu urządzenia z testów syntetycznych lub emulatora.
-Każdy raport powinien zawierać środowisko, wersje, commit SHA, parametry, wynik, ograniczenia i identyfikator artefaktu. `NOT_RUN` jest poprawnym statusem, nie błędem logicznym.
-Test na stałym, zaufanym runnerze nie może wykonywać niezaufanego PR. Dla publicznych repozytoriów dopuszcza się izolowane GitHub-hosted runners do bezpiecznych kontroli CI, z minimalnymi uprawnieniami i limitem kosztów. Publikacja pakietów jest osobno zatwierdzana; bez rzeczywistego wykonania testu status pozostaje `NOT_RUN`.
+Baseline [run 48392525401](https://github.com/MatPomGit/lib-eye/actions/runs/48392525401), SHA 2f19dafeba10fc74141036d9bdc70c6b974e0791: 68/68 tests, scaffold/docs/Pages PASS; package build NOT_RUN at that revision. New revision: rerun CI; build sdist and wheel from sdist in isolated build venv, log SHA-256 hashes, install wheel offline in a fresh venv, check dependencies and exercise installed API outside checkout. No uploaded artifacts. Exact-SHA results pending; no hardware or real APP test claimed. Record environment, versions, SHA, parameters, outcome and limitations. Only isolated GitHub-hosted CI, minimal permissions and no secrets; release requires independent approval.

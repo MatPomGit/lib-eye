@@ -1,9 +1,5 @@
-# Przepływy danych i granice zaufania
+# Data flow
 
-**Stan: NOT_ASSESSED.** Szablon nie wykonuje produkcyjnego przetwarzania.
+Derived JSON text supplied by caller → strict parser and semantic validation → in-memory session → descriptive metrics. The parser rejects unknown fields, duplicate keys and nonfinite estimates. No file I/O, network, telemetry or raw imagery processing occurs in the library. Caller controls input size, storage, access and retention; pseudonymous provenance is still potentially personal data. Only synthetic samples belong in Git. Hardware and APP export mapping are unverified.
 
-Dla każdego zaimplementowanego przepływu zapisz źródło (API, plik, sieć, urządzenie), typ i jednostkę, walidację danych, granice zaufania, transport, serializację, uprawnienia, odbiorcę i retencję. Rozróżniaj dane syntetyczne, pomiar rzeczywisty i zweryfikowany sprzętowo.
-
-Nie wnioskuj o bezpieczeństwie tylko z istnienia schematu API. Każda nowa integracja wymaga dowodu testowego i aktualizacji [modelu zagrożeń](../security/threat-model.md). Dane osób badanych i sekrety pozostają poza publicznym repo oraz Pages.
-
-Źródła: [API](../contracts.md), [prywatność](../privacy.md), [ADR](../adr/0002-security-boundaries.md).
+V2 calibration observations, provenance digests and diagnostics remain in memory. The caller must transform coordinates into the explicit display convention and verify the external calibration evidence.

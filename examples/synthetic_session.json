@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "coordinate_frame": "screen_normalized",
+  "provenance": {
+    "participant_code": "synthetic-01",
+    "session_id": "synthetic-run-01",
+    "device_profile_id": "synthetic-device",
+    "android_api_version": "synthetic",
+    "app_version": "synthetic",
+    "app_commit": "synthetic",
+    "estimator_version": "synthetic",
+    "calibration_version": "synthetic",
+    "orientation": "portrait",
+    "protocol_version": "synthetic-v1",
+    "target_set_version": "synthetic-v1",
+    "timing_domain": "synthetic-monotonic",
+    "screen_width_px": 1080,
+    "screen_height_px": 1920
+  },
+  "calibration": {
+    "id": "synthetic-calibration",
+    "status": "valid",
+    "targets": [
+      {
+        "id": "c1",
+        "xy": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "evaluation_targets": [
+    {
+      "id": "e1",
+      "xy": [
+        0.5,
+        0.5
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "timestamp_ns": 0,
+      "target_id": "e1",
+      "status": "valid",
+      "xy": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "timestamp_ns": 10000000,
+      "target_id": "e1",
+      "status": "valid",
+      "xy": [
+        0.8,
+        0.9
+      ]
+    },
+    {
+      "timestamp_ns": 20000000,
+      "target_id": "e1",
+      "status": "missing",
+      "xy": null,
+      "reason": "synthetic_missing"
+    },
+    {
+      "timestamp_ns": 30000000,
+      "target_id": "e1",
+      "status": "tracking_lost",
+      "xy": null,
+      "reason": "synthetic_loss",
+      "face_valid": false
+    }
+  ]
+}

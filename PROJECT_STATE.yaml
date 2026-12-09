@@ -1,18 +1,19 @@
 schema_version: 1
 template_version: "1.0.0"
 repository_type: lib
-component_id: REPLACE_COMPONENT_ID
+component_id: lib-eye
 programme: null
-owner: REPLACE_OWNER
-updated: null
-lifecycle: scaffold
+owner: MatPomGit
+updated: "2026-12-09"
+lifecycle: development
 evidence_status: not_run
-device_validation_status: not_applicable
+device_validation_status: not_run
 pages_status: not_configured
 release_status: not_released
-source_version: 0.1.0
-next_action: configure_component_and_run_scaffold_validator
+source_version: 0.2.0
+next_action: verify_e4_exact_sha_ci_and_review
 blockers:
-  - replace_template_metadata
-  - run_local_tests
-  - verify_third_party_rights_and_release_approval
+  - independent_review
+  - real_app_export_mapping
+  - clean_install_and_dependency_audit
+  - release_approval

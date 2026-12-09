@@ -9,3 +9,5 @@ Dla niezaufanych PR stosuj `permissions: contents: read` i nie przekazuj sekret�
 Publikacja pakietu do rejestru, tworzenie Releases i deployment Pages wymagają osobnego zatwierdzenia. Plan wdrożenia CI i kontroli wydania jest w [audycie](../reviews/2026-11-19-template-audit.md).
 
 Walidatory `scripts/validate_documentation.py` i `scripts/validate_pages.py` działają offline w istniejącym jobie. Dodatkowo CI buduje MkDocs 1.6.1 bez wdrażania oraz sprawdza HTML za pomocą `scripts/validate_rendered_pages.py`. Środowisko nie wymaga tokenu publikacyjnego, a wdrożenie GitHub Pages i wydanie do registry pozostają osobno zatwierdzanymi działaniami. Wynik statycznego skanu nie zastępuje oceny wygenerowanego HTML i poufności.
+
+Development CI additionally builds sdist and wheel from sdist, installs the wheel in a separate venv with no index/dependencies, checks installed API and logs SHA-256. Temporary outputs are deleted; no uploads, caches or deployment. Package build dependencies remain subject to release review.

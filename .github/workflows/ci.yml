@@ -53,8 +53,10 @@ jobs:
           tmp="$(mktemp -d)"
           trap 'rm -rf "$tmp"' EXIT
           python -m venv "$tmp/build-env"
-          "$tmp/build-env/bin/python" -m pip install --no-cache-dir "build==1.2.2.post1" "setuptools==75.8.0" "wheel==0.45.1"
-          "$tmp/build-env/bin/python" -m build --no-isolation --outdir "$tmp/dist"
+          export PIP_NO_CACHE_DIR=1
+          "$tmp/build-env/bin/python" -m pip install "build==1.2.2.post1"
+          # PEP 517 build isolation installs requirements from pyproject.toml.
+          "$tmp/build-env/bin/python" -m build --outdir "$tmp/dist"
           test "$(find "$tmp/dist" -name '*.tar.gz' | wc -l)" -eq 1
           test "$(find "$tmp/dist" -name '*.whl' | wc -l)" -eq 1
           sha256sum "$tmp/dist/"*

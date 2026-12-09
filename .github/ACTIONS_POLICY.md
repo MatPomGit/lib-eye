@@ -11,3 +11,5 @@ Publikacja pakietu do rejestru, tworzenie Releases i deployment Pages wymagają 
 Walidatory `scripts/validate_documentation.py` i `scripts/validate_pages.py` działają offline w istniejącym jobie. Dodatkowo CI buduje MkDocs 1.6.1 bez wdrażania oraz sprawdza HTML za pomocą `scripts/validate_rendered_pages.py`. Środowisko nie wymaga tokenu publikacyjnego, a wdrożenie GitHub Pages i wydanie do registry pozostają osobno zatwierdzanymi działaniami. Wynik statycznego skanu nie zastępuje oceny wygenerowanego HTML i poufności.
 
 Development CI additionally builds sdist and wheel from sdist, installs the wheel in a separate venv with no index/dependencies, checks installed API and logs SHA-256. Temporary outputs are deleted; no uploads, caches or deployment. Package build dependencies remain subject to release review.
+
+Backend build pins have a single source, pyproject.toml; the pinned PEP 517 frontend uses its default build isolation and pip caching is disabled. See the runbook for baseline evidence; every dependency update requires new exact-SHA CI.

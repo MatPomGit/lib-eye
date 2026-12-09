@@ -33,6 +33,20 @@ class GovernanceTests(unittest.TestCase):
         self.assertFalse((ROOT / "pages/AGENTS.md").exists())
 
 
+    def test_build_backend_pins_have_single_source(self):
+        import re
+        import tomllib
+
+        manifest = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        for requirement in manifest["build-system"]["requires"]:
+            name = re.split(r"[<>=!~;\[\s]", requirement, maxsplit=1)[0]
+            self.assertNotRegex(workflow, rf"(?i)\b{re.escape(name)}\s*(?:===|==|~=|>=|<=|!=|>|<)")
+        self.assertRegex(workflow, r"-m build\s+--outdir\b")
+        self.assertNotIn("--no-isolation", workflow)
+        self.assertIn("PIP_NO_CACHE_DIR=1", workflow)
+
+
 class StoragePolicyTests(unittest.TestCase):
     def test_storage_policy_cases(self):
         import ast
